@@ -1,0 +1,9 @@
+.vs/
+.idea/
+**/bin/
+**/obj/
+TestResults/
+*.user
+*.suo
+*.log
+.DS_Store

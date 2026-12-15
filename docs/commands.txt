@@ -1,0 +1,20 @@
+# Локальная проверка
+ dotnet restore CooperativeProcurement.sln
+ dotnet build CooperativeProcurement.sln -c Release
+ dotnet test CooperativeProcurement.sln --collect:"XPlat Code Coverage"
+ dotnet run --project CooperativeProcurement.WebAPI
+ dotnet run --project CooperativeProcurement.Analyzers -- CooperativeProcurement.sln
+
+# Git
+ git init
+ git add .
+ git commit -m "Initial CooperativeProcurement project"
+ git branch -M main
+ git remote add origin https://github.com/ВАШ_ЛОГИН/CooperativeProcurement.git
+ git push -u origin main
+
+# Pull Request
+ git checkout -b fix/inspection-fixes
+ git add .
+ git commit -m "Fix: inspection results and documentation"
+ git push -u origin fix/inspection-fixes

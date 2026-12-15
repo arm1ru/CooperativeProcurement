@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "CooperativeProcurement.WebAPI": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "applicationUrl": "https://localhost:53176;http://localhost:53177"
+    }
+  }
+}
