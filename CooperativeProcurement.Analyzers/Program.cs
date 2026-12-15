@@ -6,6 +6,7 @@ using Microsoft.CodeAnalysis.MSBuild;
 using CooperativeProcurement.Analyzers.Analyzers;
 
 namespace CooperativeProcurement.Analyzers;
+
 internal static class Program
 {
     private static async Task Main(string[] args)

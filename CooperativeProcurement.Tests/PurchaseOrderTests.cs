@@ -5,6 +5,7 @@ using FluentAssertions;
 using Moq;
 using Xunit;
 namespace CooperativeProcurement.Tests;
+
 public class PurchaseOrderTests
 {
     [Fact] public void TotalAmount_SumsAllItems() { var order = new PurchaseOrder { Items = new() { new() { Name = "Milk", Quantity = 10, UnitPrice = 85.5m }, new() { Name = "Bread", Quantity = 20, UnitPrice = 45m } } }; order.TotalAmount.Should().Be(1755m); }

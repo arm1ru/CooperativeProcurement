@@ -3,6 +3,7 @@ using CooperativeProcurement.Core.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CooperativeProcurement.WebAPI.Controllers;
+
 [ApiController]
 [Route("api/[controller]")]
 public sealed class PurchaseOrdersController(PurchaseOrderService service) : ControllerBase
