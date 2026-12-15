@@ -22,27 +22,27 @@ internal static class Program
         MethodCommentAnalyzer.Mode = semanticMode ? AnalysisMode.Semantic : AnalysisMode.Syntactic;
         var classCount = 0; var methodCount = 0; var ifCount = 0; var missingDocs = new List<string>();
         foreach (var project in solution.Projects)
-        foreach (var document in project.Documents)
-        {
-            if (document.Name.EndsWith(".g.cs", StringComparison.OrdinalIgnoreCase)) continue;
-            var tree = await document.GetSyntaxTreeAsync(); if (tree is null) continue;
-            var root = await tree.GetRootAsync();
-            var walker = new SyntaxTreeWalker(); walker.Visit(root);
-            classCount += walker.Classes; methodCount += walker.Methods; ifCount += walker.IfStatements;
-            var model = await document.GetSemanticModelAsync();
-            foreach (var method in root.DescendantNodes().OfType<MethodDeclarationSyntax>())
+            foreach (var document in project.Documents)
             {
-                var isVisible = method.Modifiers.Any(SyntaxKind.PublicKeyword) || method.Modifiers.Any(SyntaxKind.ProtectedKeyword) || method.Modifiers.Any(SyntaxKind.InternalKeyword);
-                if (semanticMode && model?.GetDeclaredSymbol(method) is IMethodSymbol symbol) isVisible = symbol.DeclaredAccessibility != Accessibility.Private && !symbol.IsOverride;
-                if (!isVisible || method.Modifiers.Any(SyntaxKind.OverrideKeyword)) continue;
-                var hasDocs = semanticMode && model?.GetDeclaredSymbol(method) is IMethodSymbol s
-                    ? !string.IsNullOrWhiteSpace(s.GetDocumentationCommentXml())
-                    : method.GetLeadingTrivia().Any(t => t.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) || t.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia));
-                if (!hasDocs) missingDocs.Add($"{document.FilePath}:{method.GetLocation().GetLineSpan().StartLinePosition.Line + 1} — {method.Identifier.Text}");
+                if (document.Name.EndsWith(".g.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                var tree = await document.GetSyntaxTreeAsync(); if (tree is null) continue;
+                var root = await tree.GetRootAsync();
+                var walker = new SyntaxTreeWalker(); walker.Visit(root);
+                classCount += walker.Classes; methodCount += walker.Methods; ifCount += walker.IfStatements;
+                var model = await document.GetSemanticModelAsync();
+                foreach (var method in root.DescendantNodes().OfType<MethodDeclarationSyntax>())
+                {
+                    var isVisible = method.Modifiers.Any(SyntaxKind.PublicKeyword) || method.Modifiers.Any(SyntaxKind.ProtectedKeyword) || method.Modifiers.Any(SyntaxKind.InternalKeyword);
+                    if (semanticMode && model?.GetDeclaredSymbol(method) is IMethodSymbol symbol) isVisible = symbol.DeclaredAccessibility != Accessibility.Private && !symbol.IsOverride;
+                    if (!isVisible || method.Modifiers.Any(SyntaxKind.OverrideKeyword)) continue;
+                    var hasDocs = semanticMode && model?.GetDeclaredSymbol(method) is IMethodSymbol s
+                        ? !string.IsNullOrWhiteSpace(s.GetDocumentationCommentXml())
+                        : method.GetLeadingTrivia().Any(t => t.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) || t.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia));
+                    if (!hasDocs) missingDocs.Add($"{document.FilePath}:{method.GetLocation().GetLineSpan().StartLinePosition.Line + 1} — {method.Identifier.Text}");
+                }
+                foreach (var m in root.DescendantNodes().OfType<MethodDeclarationSyntax>())
+                    if (m.AttributeLists.SelectMany(a => a.Attributes).Any(a => a.Name.ToString().Contains("HttpGet"))) Console.WriteLine($"[HttpGet] {document.Name}: {m.Identifier.Text}");
             }
-            foreach (var m in root.DescendantNodes().OfType<MethodDeclarationSyntax>())
-                if (m.AttributeLists.SelectMany(a => a.Attributes).Any(a => a.Name.ToString().Contains("HttpGet"))) Console.WriteLine($"[HttpGet] {document.Name}: {m.Identifier.Text}");
-        }
         Console.WriteLine($"Классов: {classCount}; методов: {methodCount}; if-конструкций: {ifCount}");
         Console.WriteLine($"Методов без XML-комментариев: {missingDocs.Count}");
         foreach (var issue in missingDocs) Console.WriteLine("  " + issue);
