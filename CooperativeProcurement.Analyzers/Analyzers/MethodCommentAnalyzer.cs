@@ -3,7 +3,9 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
+
 namespace CooperativeProcurement.Analyzers.Analyzers;
+
 public enum AnalysisMode { Syntactic, Semantic }
 
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
